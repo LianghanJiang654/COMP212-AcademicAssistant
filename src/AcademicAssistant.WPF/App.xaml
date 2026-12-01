@@ -3,6 +3,10 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 >
     <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/LiquidGlass.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
         <Color x:Key="InkColor">#20243A</Color>
         <Color x:Key="MutedColor">#858AA2</Color>
         <Color x:Key="AccentColor">#7667F5</Color>
@@ -14,29 +18,64 @@
         <SolidColorBrush x:Key="LineBrush" Color="#ECEEF5" />
 
         <Style x:Key="PrimaryButton" TargetType="Button">
-            <Setter Property="Foreground" Value="White" />
-            <Setter Property="Background" Value="#7667F5" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Padding" Value="18,11" />
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="ButtonBorder" Background="{TemplateBinding Background}" CornerRadius="12" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ButtonBorder" Property="Opacity" Value="0.88" /></Trigger>
-                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="ButtonBorder" Property="Opacity" Value="0.76" /></Trigger>
-                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="ButtonBorder" Property="Opacity" Value="0.45" /></Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="Background" Value="#7667F5" />
+    <Setter Property="BorderBrush" Value="#66FFFFFF" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Padding" Value="18,11" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="Template">
+        <Setter.Value>
+            <ControlTemplate TargetType="Button">
+                <Border x:Name="ButtonBorder"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="12"
+                        Padding="{TemplateBinding Padding}"
+                        >
+
+                    <Border.Effect>
+                        <DropShadowEffect Color="#7667F5"
+                                          BlurRadius="12"
+                                          ShadowDepth="2"
+                                          Opacity="0.12"/>
+                    </Border.Effect>
+                    <ContentPresenter HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"
+                                      RecognizesAccessKey="True"/>
+                </Border>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="#D8D2FF"/>
+                        <Setter TargetName="ButtonBorder" Property="Effect">
+                            <Setter.Value>
+                                <DropShadowEffect Color="#7667F5"
+                                                  BlurRadius="18"
+                                                  ShadowDepth="3"
+                                                  Opacity="0.24"/>
+                            </Setter.Value>
+                        </Setter>
+                    </Trigger>
+                    <Trigger Property="IsPressed" Value="True">
+                        <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.88"/>
+
+                    </Trigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True">
+                        <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="#BDB4FF"/>
+                    </Trigger>
+                    <Trigger Property="IsEnabled" Value="False">
+                        <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.45"/>
+                        <Setter Property="Cursor" Value="Arrow"/>
+                    </Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate>
+        </Setter.Value>
+    </Setter>
+</Style>
 
         <Style x:Key="SoftButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
             <Setter Property="Foreground" Value="#6257C8" />
@@ -221,21 +260,25 @@
         </Style>
 
         <Style x:Key="EyebrowText" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe UI" />
             <Setter Property="Foreground" Value="#969BB0" />
             <Setter Property="FontSize" Value="10" />
             <Setter Property="FontWeight" Value="Bold" />
         </Style>
 
         <Style x:Key="SectionHeading" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe UI" />
             <Setter Property="Foreground" Value="#22263C" />
-            <Setter Property="FontSize" Value="25" />
+            <Setter Property="FontSize" Value="24" />
             <Setter Property="FontWeight" Value="Bold" />
         </Style>
 
         <Style x:Key="SectionCaption" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe UI" />
             <Setter Property="Foreground" Value="#858AA2" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
+            </ResourceDictionary>
     </Application.Resources>
 </Application>
