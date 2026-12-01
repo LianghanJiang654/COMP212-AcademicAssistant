@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>AcademicAssistant.WPF</RootNamespace>
+    <AssemblyName>AcademicAssistant.WPF</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AcademicAssistant.Core\AcademicAssistant.Core.csproj" />
+    <ProjectReference Include="..\AcademicAssistant.Infrastructure\AcademicAssistant.Infrastructure.csproj" />
+    <None Include="..\..\appsettings.json" Link="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

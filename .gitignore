@@ -1,0 +1,29 @@
+.vs/
+.idea/
+**/bin/
+**/obj/
+*.user
+*.suo
+.DS_Store
+docker/.env
+**/.env
+*.local.json
+appsettings.Development.json
+
+# Local configuration and secrets
+appsettings.Local.json
+appsettings.Production.json
+.env
+.env.*
+!.env.example
+secrets.json
+
+# Database and local data files
+*.mdf
+*.ldf
+*.bak
+*.bacpac
+
+# Logs
+*.log
+logs/

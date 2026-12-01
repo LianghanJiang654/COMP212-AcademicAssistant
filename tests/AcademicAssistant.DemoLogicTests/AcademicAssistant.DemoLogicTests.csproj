@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/AcademicAssistant.Core/Models/CourseChunk.cs" Link="Models/CourseChunk.cs" />
+    <Compile Include="../../src/AcademicAssistant.Core/Models/ChatMessage.cs" Link="Models/ChatMessage.cs" />
+    <Compile Include="../../src/AcademicAssistant.Core/Models/SourceCitation.cs" Link="Models/SourceCitation.cs" />
+    <Compile Include="../../src/AcademicAssistant.Core/Services/ICourseSearchService.cs" Link="Services/ICourseSearchService.cs" />
+    <Compile Include="../../src/AcademicAssistant.Core/Services/IAnswerService.cs" Link="Services/IAnswerService.cs" />
+    <Compile Include="../../src/AcademicAssistant.WPF/Services/DemoAcademicServices.cs" Link="Services/DemoAcademicServices.cs" />
+  </ItemGroup>
+</Project>
