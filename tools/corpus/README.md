@@ -103,3 +103,9 @@ New files (copy as-is): `tools/AcademicAssistant.Ingestion/SearchCommand.cs`, `R
 3. (Optional) add the two usage lines to `PrintUsage()`.
 
 No project file changes are needed. The new C# uses only APIs in the existing references and compiles for .NET 8 and later.
+
+## Slide decks (.pptx or PDFs exported from slides)
+
+`chunk` reads `.pptx` directly; add `--slides` for a PDF deck. Bullet glyphs and page numbers are cleaned, lines repeated on many slides (footers) are dropped, neighbouring slides are packed up to `--max-chars`, and slides with no text besides the title (pictures, code screenshots) are skipped and listed in the output. Useful flags: `--strip REGEX` (repeatable) to drop a name or copyright line, `--source-name` to cite the original file name, `--week N` to override the week read from the title slide.
+
+`validate` now accepts several corpus files at once and checks duplicate IDs across them: `validate data/COMP212-*-chunks.jsonl --queries data/benchmark-queries.jsonl --strict`.

@@ -32,3 +32,61 @@
 {"id": "N06", "query": "How do I deploy a Docker container to a Kubernetes cluster?", "courseCode": "COMP212", "shouldAbstain": true}
 {"id": "N07", "query": "How do I write a list comprehension in Python?", "shouldAbstain": true}
 {"id": "N08", "query": "How do I set up a React component with hooks?", "shouldAbstain": true}
+{"id": "Q35", "query": "What does await do and does async create new threads?", "courseCode": "COMP212", "expected": ["COMP212-W04-ASYNC-015"]}
+{"id": "Q36", "query": "When should I use Task.Run in a UI application?", "courseCode": "COMP212", "expected": ["COMP212-W04-ASYNC-012"]}
+{"id": "Q37", "query": "What is the difference between concurrency and parallelism?", "expected": ["COMP212-W04-ASYNC-004"]}
+{"id": "Q38", "query": "What is XAML used for in WPF?", "expected": ["COMP212-W05-WPF-007"]}
+{"id": "Q39", "query": "How is WPF different from WinForms?", "courseCode": "COMP212", "expected": ["COMP212-W05-WPF-004"]}
+{"id": "Q40", "query": "What is a dependency property in WPF?", "courseCode": "COMP212", "expected": ["COMP212-W07-USERCONTROL-002"]}
+{"id": "Q41", "query": "What is the difference between a UserControl and a custom control?", "courseCode": "COMP212", "expected": ["COMP212-W07-USERCONTROL-005"]}
+{"id": "Q42", "query": "What are the responsibilities of the ViewModel in MVVM?", "courseCode": "COMP212", "expected": ["COMP212-W06-MVVM-001", "COMP212-W06-MVVM-004"]}
+{"id": "Q43", "query": "What does the Model do in the MVVM pattern?", "courseCode": "COMP212", "expected": ["COMP212-W06-MVVM-003", "COMP212-W06-MVVM-004"]}
+{"id": "Q44", "query": "Which NuGet package provides the MVVM toolkit?", "courseCode": "COMP212", "expected": ["COMP212-W06-MVVM-005"]}
+{"id": "Q45", "query": "What is ObservableObject?", "courseCode": "COMP212", "expected": ["COMP212-W06-MVVM-006"]}
+{"id": "Q46", "query": "What is the difference between RelayCommand and AsyncRelayCommand?", "expected": ["COMP212-W06-MVVM-007"]}
+{"id": "Q47", "query": "What is the strong reference messenger used for?", "expected": ["COMP212-W06-MVVM-008"]}
+{"id": "Q48", "query": "What is a DbContext in Entity Framework Core?", "courseCode": "COMP212", "expected": ["COMP212-W08-EFCORE-005"]}
+{"id": "Q49", "query": "Which databases can Entity Framework Core connect to?", "courseCode": "COMP212", "expected": ["COMP212-W08-EFCORE-003"]}
+{"id": "Q50", "query": "What is Entity Framework Core?", "courseCode": "COMP212", "expected": ["COMP212-W08-EFCORE-002"]}
+{"id": "Q51", "query": "What is ML.NET?", "courseCode": "COMP212", "expected": ["COMP212-W10-MLNET-001"]}
+{"id": "Q52", "query": "What is regression in machine learning?", "courseCode": "COMP212", "expected": ["COMP212-W10-MLNET-003"]}
+{"id": "Q53", "query": "Why would I use ONNX?", "courseCode": "COMP212", "expected": ["COMP212-W10-MLNET-004"]}
+{"id": "Q54", "query": "What is the difference between ONNX and ONNX Runtime?", "courseCode": "COMP212", "expected": ["COMP212-W10-MLNET-004", "COMP212-W10-MLNET-005", "COMP212-W10-MLNET-006"]}
+{"id": "Q55", "query": "What is Retrieval-Augmented Generation?", "expected": ["COMP212-W12-RAG-002"]}
+{"id": "Q56", "query": "What does AI middleware do in a .NET application?", "courseCode": "COMP212", "expected": ["COMP212-W12-RAG-003"]}
+{"id": "Q57", "query": "How does the RAG query pipeline work?", "courseCode": "COMP212", "expected": ["COMP212-W12-RAG-005"]}
+{"id": "Q58", "query": "What is the ingestion pipeline in the RAG app?", "courseCode": "COMP212", "expected": ["COMP212-W12-RAG-005"]}
+{"id": "Q59", "query": "What is the difference between a chatbot, a RAG app and an agent?", "courseCode": "COMP212", "expected": ["COMP212-W13-AGENTIC-004"]}
+{"id": "Q60", "query": "What are the building blocks of an agentic AI application?", "courseCode": "COMP212", "expected": ["COMP212-W13-AGENTIC-005"]}
+{"id": "Q61", "query": "What is the Microsoft Agent Framework?", "expected": ["COMP212-W13-AGENTIC-006"]}
+{"id": "Q62", "query": "How do I give an agent tools?", "courseCode": "COMP212", "expected": ["COMP212-W13-AGENTIC-008"]}
+{"id": "Q63", "query": "What is a stack and what does LIFO mean?", "courseCode": "COMP212", "expected": ["COMP212-W02-STACKQ-003"]}
+{"id": "Q64", "query": "What are the main operations of the Stack ADT?", "courseCode": "COMP212", "expected": ["COMP212-W02-STACKQ-003"]}
+{"id": "Q65", "query": "What are some real-world applications of stacks?", "courseCode": "COMP212", "expected": ["COMP212-W02-STACKQ-004"]}
+{"id": "Q66", "query": "How does a queue work?", "courseCode": "COMP212", "expected": ["COMP212-W02-STACKQ-011"]}
+{"id": "Q67", "query": "How are collisions handled with linear probing?", "courseCode": "COMP212", "expected": ["COMP212-W03-MAPS-017"]}
+{"id": "Q68", "query": "What is the DEFUNCT marker in a hash table?", "courseCode": "COMP212", "expected": ["COMP212-W03-MAPS-017"]}
+{"id": "Q69", "query": "What is the difference between a set, a multiset and a multimap?", "courseCode": "COMP212", "expected": ["COMP212-W03-MAPS-020"]}
+{"id": "Q70", "query": "What will I learn to implement in the stacks and queues lesson?", "courseCode": "COMP212", "expected": ["COMP212-W02-STACKQ-001"]}
+{"id": "Q71", "query": "When is Lab 3 due?", "courseCode": "COMP212", "expected": ["COMP212-POLICY-LABS-001"]}
+{"id": "Q72", "query": "What is the Lab 5 assignment about and when is it due?", "courseCode": "COMP212", "expected": ["COMP212-POLICY-LABS-002"]}
+{"id": "Q73", "query": "When is the group project due?", "courseCode": "COMP212", "expected": ["COMP212-POLICY-TEST-GROUP-001"]}
+{"id": "Q74", "query": "What does the late policy say about late assignments?", "courseCode": "COMP212", "expected": ["COMP212-POLICY-LATE-001"]}
+{"id": "Q75", "query": "What happens if I cannot write a test?", "courseCode": "COMP212", "expected": ["COMP212-POLICY-MAKEUP-001"]}
+{"id": "Q76", "query": "Do I need photo ID to write a test?", "courseCode": "COMP212", "expected": ["COMP212-POLICY-MAKEUP-001"]}
+{"id": "Q77", "query": "Is the test open book?", "courseCode": "COMP212", "expected": ["COMP212-POLICY-TEST-GROUP-001"]}
+{"id": "Q78", "query": "How do I opt out of the plagiarism detection software?", "courseCode": "COMP212", "expected": ["COMP212-POLICY-MAKEUP-001"]}
+{"id": "Q79", "query": "What is the penalty for academic dishonesty?", "courseCode": "COMP212", "expected": ["COMP212-POLICY-HONESTY-001"]}
+{"id": "Q80", "query": "Can I post the lecture slides online?", "courseCode": "COMP212", "expected": ["COMP212-POLICY-MATERIALS-001"]}
+{"id": "Q81", "query": "Who do I contact for accommodation or accessibility support?", "courseCode": "COMP212", "expected": ["COMP212-POLICY-ACCOMMODATION-001"]}
+{"id": "Q82", "query": "Which textbooks are used in the course?", "courseCode": "COMP212", "expected": ["COMP212-POLICY-TEXTBOOKS-001"]}
+{"id": "Q83", "query": "Is remote proctoring used for tests?", "courseCode": "COMP212", "expected": ["COMP212-POLICY-PROCTORING-001"]}
+{"id": "Q84", "query": "Which learning outcomes does the group project cover?", "courseCode": "COMP212", "expected": ["COMP212-POLICY-EVALUATION-001"]}
+{"id": "Q85", "query": "Can I get credit for this course through PLAR?", "courseCode": "COMP212", "expected": ["COMP212-POLICY-COURSEINFO-001", "COMP212-POLICY-PLAR-001"]}
+{"id": "N09", "query": "When is the final exam for COMP 212?", "courseCode": "COMP212", "shouldAbstain": true}
+{"id": "N10", "query": "What is the instructor's office number and office hours?", "courseCode": "COMP212", "shouldAbstain": true}
+{"id": "N11", "query": "How do I build a cross-platform mobile app with .NET MAUI?", "courseCode": "COMP212", "shouldAbstain": true}
+{"id": "N12", "query": "How do I use SignalR to push real-time updates to a web page?", "courseCode": "COMP212", "shouldAbstain": true}
+{"id": "N13", "query": "What is a red-black tree and how does it rebalance?", "courseCode": "COMP212", "shouldAbstain": true}
+{"id": "N14", "query": "How do I deploy an ASP.NET Core web API to Azure App Service?", "courseCode": "COMP212", "shouldAbstain": true}
+{"id": "N15", "query": "What are the rules for the COMP 231 software development project?", "courseCode": "COMP212", "shouldAbstain": true}

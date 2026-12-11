@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Course corpus tool for the COMP212 Academic Assistant (data pipeline).
 
-  chunk     turn course files (.md .txt .docx .pdf) into JSONL records the ingester accepts
-  validate  check a JSONL corpus (and optionally a benchmark query file) before ingestion
+  chunk     turn course files (.md .txt .docx .pdf .pptx) into JSONL records the ingester accepts
+  validate  check one or more JSONL corpus files (and optionally a benchmark query file) before ingestion
 
 Record format (one JSON object per line, camelCase):
   recordId, courseCode, sourceTitle, category, weekNumber, source, content
@@ -12,14 +12,16 @@ passes `validate` will not be rejected by `--ingest` for field-format reasons.
 
 Examples (run from the solution root):
   python tools/corpus/corpus_tool.py chunk notes/week06_linq.docx --course COMP212 --category Lecture --out data/course-chunks.jsonl
-  python tools/corpus/corpus_tool.py chunk slides/Week12.pdf --course COMP212 --append --out data/course-chunks.jsonl
-  python tools/corpus/corpus_tool.py validate data/course-chunks.jsonl --queries data/benchmark-queries.jsonl
+  python tools/corpus/corpus_tool.py chunk slides/Week12.pdf --course COMP212 --slides --append --out data/course-chunks.jsonl
+  python tools/corpus/corpus_tool.py chunk slides/Week02.pptx --course COMP212 --append --out data/course-chunks.jsonl
+  python tools/corpus/corpus_tool.py validate data/*.jsonl --queries data/benchmark-queries.jsonl
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
+import math
 import re
 import statistics
 import sys
@@ -275,6 +277,248 @@ def pack(paragraphs: list[Paragraph], max_chars: int, min_chars: int, overlap: i
 
 
 # =============================================================================================
+# Slide decks (.pptx, or PDFs exported from slides)
+# =============================================================================================
+MARKER_L1 = set("lnqvüØ§•▪●■◦·*›")  # bullets that PDF extraction turns into letters/symbols
+MARKER_L2 = set("o–—-")
+PARAGRAPH_BREAK = "\x00"   # sentinel line: pptx paragraphs are already separate
+MIN_SLIDE_BODY = 20        # a slide with less text than this (after cleaning) is skipped
+FOOTER_SHARE = 0.4         # a line found on at least this share of slides is a footer, not content
+MAX_TITLE_LINE = 90        # a longer first line is body text, not a slide title
+CODE_START = re.compile(r"^(//|(var|await|using|public|private|class|foreach|return)\s+[\w.<>\[\]]+.*[=(;])")
+
+
+def looks_like_code(line: str) -> bool:
+    return bool(CODE_START.match(line)) or line.endswith((";", "{", "}")) or "=>" in line
+
+
+@dataclass
+class Slide:
+    number: int
+    title: str | None
+    lines: list = field(default_factory=list)    # raw lines; bullet markers are one-character lines
+    blocks: list = field(default_factory=list)   # cleaned bullets / paragraphs / code lines
+
+
+@dataclass
+class SlideChunk:
+    section: str | None                          # title of the first slide in the chunk
+    pages: list = field(default_factory=list)
+    texts: list = field(default_factory=list)
+    last_title: str | None = None
+
+    @property
+    def text(self) -> str:
+        return "\n\n".join(self.texts)
+
+
+def is_marker_or_number(line: str) -> bool:
+    stripped = line.strip()
+    return (len(stripped) == 1 and stripped in (MARKER_L1 | MARKER_L2)) or bool(re.fullmatch(r"\d{1,3}", stripped))
+
+
+def read_pdf_slides(path: Path) -> list:
+    try:
+        import pdfplumber
+    except ImportError:
+        sys.exit("Reading .pdf needs pdfplumber:  pip install pdfplumber")
+
+    slides = []
+    with pdfplumber.open(str(path)) as pdf:
+        for number, page in enumerate(pdf.pages, start=1):
+            # use_text_flow keeps each text box together (default sorting interleaves columns/diagrams)
+            text = page.extract_text(use_text_flow=True) or ""
+            lines = [line.rstrip() for line in text.split("\n") if line.strip()]
+            title = None
+            for index, line in enumerate(lines):
+                if is_marker_or_number(line):
+                    continue
+                if len(line.strip()) <= MAX_TITLE_LINE:
+                    title = clean_text(line)
+                    lines = lines[:index] + lines[index + 1:]
+                break
+            slides.append(Slide(number, title, lines))
+    return slides
+
+
+def read_pptx(path: Path) -> list:
+    try:
+        from pptx import Presentation
+    except ImportError:
+        sys.exit("Reading .pptx needs python-pptx:  pip install python-pptx")
+
+    presentation = Presentation(str(path))
+    slides = []
+    for number, slide in enumerate(presentation.slides, start=1):
+        title_shape = slide.shapes.title
+        title = None
+        if title_shape is not None and title_shape.has_text_frame:
+            title = clean_text(title_shape.text_frame.text) or None
+        lines: list = []
+
+        def walk(shapes) -> None:
+            for shape in shapes:
+                if shape.shape_type == 6:  # group shape
+                    walk(shape.shapes)
+                    continue
+                if title_shape is not None and shape.shape_id == title_shape.shape_id:
+                    continue
+                if getattr(shape, "has_table", False) and shape.has_table:
+                    for row in shape.table.rows:
+                        cells = [clean_text(cell.text) for cell in row.cells]
+                        if any(cells):
+                            lines.append(" | ".join(cells))
+                            lines.append(PARAGRAPH_BREAK)
+                elif getattr(shape, "has_text_frame", False) and shape.has_text_frame:
+                    is_body = shape.is_placeholder
+                    for paragraph in shape.text_frame.paragraphs:
+                        text = clean_text(paragraph.text)
+                        if not text:
+                            continue
+                        if is_body:
+                            lines.append("l" if paragraph.level == 0 else "o")
+                        lines.append(text)
+                        lines.append(PARAGRAPH_BREAK)
+
+        walk(slide.shapes)
+        slides.append(Slide(number, title, lines))
+    return slides
+
+
+def week_from_slide_text(slides: list) -> int | None:
+    """The deck's own label, e.g. 'Week#12' on the title slide."""
+    for slide in slides[:2]:
+        text = " ".join(([slide.title] if slide.title else []) + [l for l in slide.lines if l != PARAGRAPH_BREAK])
+        match = re.search(r"\bweek\s*#?\s*(\d{1,2})\b", text, re.IGNORECASE)
+        if match and MIN_WEEK <= int(match.group(1)) <= MAX_WEEK:
+            return int(match.group(1))
+    return None
+
+
+def drop_footers(slides: list, strip_patterns: list) -> list:
+    """Remove lines repeated on many slides (footers) and lines matching --strip patterns."""
+    total = len(slides)
+    counts: Counter = Counter()
+    for slide in slides:
+        counts.update({re.sub(r"\s+", " ", l).strip().lower() for l in slide.lines
+                       if l != PARAGRAPH_BREAK and len(l.strip()) > 1})
+    footers = set()
+    if total >= 6:
+        threshold = max(3, math.ceil(FOOTER_SHARE * total))
+        footers = {text for text, n in counts.items() if n >= threshold and len(text) <= 120 and not re.fullmatch(r"\d{1,3}", text)}
+    patterns = [re.compile(p, re.IGNORECASE) for p in strip_patterns]
+    for slide in slides:
+        slide.lines = [
+            l for l in slide.lines
+            if l == PARAGRAPH_BREAK or (
+                re.sub(r"\s+", " ", l).strip().lower() not in footers and not any(p.search(l) for p in patterns))
+        ]
+    return sorted(footers)
+
+
+def build_blocks(lines: list) -> list:
+    """One slide's raw lines -> blocks: a marker line starts a bullet, wrapped lines are joined,
+    page numbers are dropped, and code-looking lines keep their own line."""
+    blocks: list = []
+    current: list = []
+    prefix = ""
+
+    def flush() -> None:
+        nonlocal current, prefix
+        if current:
+            blocks.append(prefix + " ".join(current))
+        current, prefix = [], ""
+
+    for raw in lines:
+        if raw == PARAGRAPH_BREAK:
+            flush()
+            continue
+        line = raw.strip()
+        if not line:
+            continue
+        if len(line) == 1 and line in (MARKER_L1 | MARKER_L2):
+            flush()
+            prefix = "- " if line in MARKER_L1 else "  - "
+            continue
+        if re.fullmatch(r"\d{1,3}", line):
+            continue
+        if looks_like_code(line):
+            flush()
+            blocks.append(line)
+            continue
+        current.append(line)
+    flush()
+    return blocks
+
+
+def render_slide(slide: Slide, previous_title: str | None) -> str:
+    lines = []
+    if slide.title and slide.title != previous_title:
+        lines.append(slide.title)
+    lines.extend(slide.blocks)
+    return "\n".join(lines)
+
+
+def split_slide(slide: Slide, max_chars: int) -> list:
+    """A slide longer than max_chars is split between its blocks; the title is repeated in each piece."""
+    head = (slide.title + "\n") if slide.title else ""
+    room = max(100, max_chars - len(head))
+    pieces: list = []
+    current: list = []
+    size = 0
+    for block in slide.blocks:
+        for part in split_long(block, room):
+            if current and size + len(part) + 1 > room:
+                pieces.append(current)
+                current, size = [], 0
+            current.append(part)
+            size += len(part) + 1
+    if current:
+        pieces.append(current)
+    return [head + "\n".join(piece) for piece in pieces]
+
+
+def pack_slides(slides: list, max_chars: int, min_chars: int):
+    chunks: list = []
+    skipped: list = []
+    current: SlideChunk | None = None
+
+    for slide in slides:
+        if len(" ".join(slide.blocks)) < MIN_SLIDE_BODY:
+            skipped.append((slide.number, slide.title))
+            continue
+        text = render_slide(slide, current.last_title if current else None)
+        if current is not None and len(current.text) + 2 + len(text) <= max_chars:
+            current.texts.append(text)
+            current.pages.append(slide.number)
+            current.last_title = slide.title or current.last_title
+            continue
+        if current is not None:
+            chunks.append(current)
+            current = None
+        full = render_slide(slide, None)
+        if len(full) <= max_chars:
+            current = SlideChunk(slide.title, [slide.number], [full], slide.title)
+        else:
+            for piece in split_slide(slide, max_chars):
+                chunks.append(SlideChunk(slide.title, [slide.number], [piece], slide.title))
+    if current is not None:
+        chunks.append(current)
+
+    merged: list = []
+    for chunk in chunks:
+        previous = merged[-1] if merged else None
+        if (previous is not None and len(chunk.text) < min_chars
+                and len(previous.text) + 2 + len(chunk.text) <= int(max_chars * 1.25)):
+            previous.texts.extend(chunk.texts)
+            previous.pages.extend(chunk.pages)
+            previous.last_title = chunk.last_title or previous.last_title
+        else:
+            merged.append(chunk)
+    return merged, skipped
+
+
+# =============================================================================================
 # Building records
 # =============================================================================================
 def slugify(text: str, max_len: int) -> str:
@@ -295,45 +539,80 @@ def pretty_title(stem: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"[_\-]+", " ", stem)).strip()
 
 
-def source_label(file_name: str, section: str | None, pages: list[int]) -> str:
+def source_label(file_name: str, section: str | None, pages: list[int], unit: str = "page", topic: str | None = None) -> str:
     label = file_name
     if section:
         label += f", section: {section}"
     if pages:
         low, high = min(pages), max(pages)
-        label += f", page {low}" if low == high else f", pages {low}-{high}"
+        label += f", {unit} {low}" if low == high else f", {unit}s {low}-{high}"
+    if topic:
+        label += f" ({topic[:80]})"
     return label[:MAX_SOURCE]
 
 
-def build_records(path: Path, args) -> list[dict]:
-    paragraphs = read_source(path)
-    if args.per_page:
-        # Slide decks: never mix two pages in one chunk.
-        chunks = []
-        for _, group in groupby(paragraphs, key=lambda paragraph: paragraph[1]):
-            chunks.extend(pack(list(group), args.max_chars, args.min_chars, args.overlap))
-    else:
-        chunks = pack(paragraphs, args.max_chars, args.min_chars, args.overlap)
+def build_records(path: Path, args):
+    notes: list = []
+    suffix = path.suffix.lower()
+    display_name = args.source_name or path.name
+    use_slides = args.slides or suffix == ".pptx"
+    unit = "slide" if suffix == ".pptx" else "page"
+    deck_week = None
 
-    week = args.week if args.week is not None else detect_week(path.stem)
+    if use_slides:
+        slides = read_pptx(path) if suffix == ".pptx" else read_pdf_slides(path)
+        deck_week = week_from_slide_text(slides)
+        removed = drop_footers(slides, args.strip)
+        for slide in slides:
+            slide.blocks = build_blocks(slide.lines)
+            if slide.blocks:  # page number glued to the last line by the PDF text flow
+                slide.blocks[-1] = re.sub(rf"\s+{slide.number}$", "", slide.blocks[-1])
+        chunks, skipped = pack_slides(slides, args.max_chars, args.min_chars)
+        if removed:
+            notes.append("removed repeated footer lines: " + "; ".join(repr(r[:60]) for r in removed[:6]))
+        if skipped:
+            listing = ", ".join(f"{unit} {n}" + (f" ({t[:28]})" if t else "") for n, t in skipped[:12])
+            more = f" and {len(skipped) - 12} more" if len(skipped) > 12 else ""
+            notes.append(f"skipped {len(skipped)} {unit}(s) with no text besides the title (pictures or code screenshots?): {listing}{more}")
+    else:
+        paragraphs = read_source(path)
+        if args.per_page:
+            # Documents with pages: never mix two pages in one chunk.
+            chunks = []
+            for _, group in groupby(paragraphs, key=lambda paragraph: paragraph[1]):
+                chunks.extend(pack(list(group), args.max_chars, args.min_chars, args.overlap))
+        else:
+            chunks = pack(paragraphs, args.max_chars, args.min_chars, args.overlap)
+
+    week = args.week
+    if week is None and deck_week is not None:
+        week = deck_week
+        notes.append(f"week {week} taken from the deck's title slide (override with --week N)")
+    if week is None:
+        week = detect_week(path.stem)
     if week is None:
         week = 0
-        print(f"  note: no week found for {path.name}; using weekNumber 0 (pass --week N to set it)")
+        notes.append(f"no week found for {path.name}; using weekNumber 0 (pass --week N to set it)")
     title = (args.title or pretty_title(path.stem))[:MAX_TITLE]
-    prefix = args.id_prefix or f"{args.course}-W{week:02d}-{slugify(path.stem, 20)}"
+    stem_for_id = re.sub(r"^(?:week|wk|w)[\s_#\-]*\d+[\s_\-]*", "", path.stem, flags=re.IGNORECASE) or path.stem
+    prefix = args.id_prefix or f"{args.course}-W{week:02d}-{slugify(stem_for_id, 20)}"
 
     records = []
     for index, chunk in enumerate(chunks, start=1):
+        if use_slides:
+            source = source_label(display_name, None, chunk.pages, unit, chunk.section)
+        else:
+            source = source_label(display_name, chunk.section, chunk.pages)
         records.append({
             "recordId": f"{prefix}-{index:03d}",
             "courseCode": args.course,
             "sourceTitle": title,
             "category": args.category,
             "weekNumber": week,
-            "source": source_label(path.name, chunk.section, chunk.pages),
+            "source": source,
             "content": chunk.text,
         })
-    return records
+    return records, notes
 
 
 def load_jsonl(path: Path) -> tuple[list[tuple[int, dict]], list[str]]:
@@ -355,8 +634,8 @@ def load_jsonl(path: Path) -> tuple[list[tuple[int, dict]], list[str]]:
 
 
 def command_chunk(args) -> int:
-    if args.title and len(args.inputs) > 1:
-        sys.exit("--title applies to one file at a time; run the tool once per file to set titles.")
+    if (args.title or args.source_name or args.id_prefix) and len(args.inputs) > 1:
+        sys.exit("--title, --source-name and --id-prefix apply to one file at a time; run the tool once per file.")
     for name, limit in (("course", MAX_COURSE), ("category", MAX_CATEGORY)):
         if len(getattr(args, name)) > limit:
             sys.exit(f"--{name} must be at most {limit} characters.")
@@ -379,10 +658,12 @@ def command_chunk(args) -> int:
         path = Path(name)
         if not path.is_file():
             sys.exit(f"File not found: {path}")
-        records = build_records(path, args)
+        records, notes = build_records(path, args)
         sizes = [len(r["content"]) for r in records]
         print(f"{path.name}: {len(records)} chunks "
               f"(chars min {min(sizes, default=0)} / median {int(statistics.median(sizes)) if sizes else 0} / max {max(sizes, default=0)})")
+        for note in notes:
+            print("  note: " + note)
         all_records.extend(records)
 
     ids = [r["recordId"] for r in all_records]
@@ -412,65 +693,69 @@ def command_chunk(args) -> int:
 # =============================================================================================
 # Validation
 # =============================================================================================
-def validate_corpus(path: Path, min_records: int, strict: bool):
+def validate_corpus(paths: list, min_records: int, strict: bool):
     errors: list[str] = []
     warnings: list[str] = []
-    rows, parse_errors = load_jsonl(path)
-    errors.extend(parse_errors)
-
-    seen_ids: dict[str, int] = {}
+    seen_ids: dict[str, str] = {}
     seen_content: dict[str, str] = {}
     valid: list[dict] = []
+    many = len(paths) > 1
 
-    for number, row in rows:
-        label = f"line {number} ({row.get('recordId', '?')})"
-        missing = [f for f in REQUIRED_FIELDS if f not in row]
-        if missing:
-            errors.append(f"{label}: missing field(s): {', '.join(missing)}")
-            continue
+    for path in paths:
+        rows, parse_errors = load_jsonl(path)
+        errors.extend((f"{path.name}: " if many else "") + e for e in parse_errors)
 
-        def text_field(name: str, limit: int) -> None:
-            value = row[name]
-            if not isinstance(value, str) or not value.strip():
-                errors.append(f"{label}: {name} is required and must be non-empty text")
-            elif len(value) > limit:
-                errors.append(f"{label}: {name} is {len(value)} characters; the limit is {limit}")
+        for number, row in rows:
+            where = f"{path.name} line {number}" if many else f"line {number}"
+            label = f"{where} ({row.get('recordId', '?')})"
+            missing = [f for f in REQUIRED_FIELDS if f not in row]
+            if missing:
+                errors.append(f"{label}: missing field(s): {', '.join(missing)}")
+                continue
 
-        text_field("recordId", MAX_RECORD_ID)
-        text_field("courseCode", MAX_COURSE)
-        text_field("sourceTitle", MAX_TITLE)
-        text_field("category", MAX_CATEGORY)
-        text_field("source", MAX_SOURCE)
-        text_field("content", MAX_CONTENT)
+            def text_field(name: str, limit: int) -> None:
+                value = row[name]
+                if not isinstance(value, str) or not value.strip():
+                    errors.append(f"{label}: {name} is required and must be non-empty text")
+                elif len(value) > limit:
+                    errors.append(f"{label}: {name} is {len(value)} characters; the limit is {limit}")
 
-        week = row["weekNumber"]
-        if isinstance(week, bool) or not isinstance(week, int) or not (MIN_WEEK <= week <= MAX_WEEK):
-            errors.append(f"{label}: weekNumber must be an integer {MIN_WEEK}-{MAX_WEEK} (use 0 when the source has no week)")
+            text_field("recordId", MAX_RECORD_ID)
+            text_field("courseCode", MAX_COURSE)
+            text_field("sourceTitle", MAX_TITLE)
+            text_field("category", MAX_CATEGORY)
+            text_field("source", MAX_SOURCE)
+            text_field("content", MAX_CONTENT)
 
-        content = row["content"] if isinstance(row["content"], str) else ""
-        record_id = row["recordId"] if isinstance(row["recordId"], str) else ""
-        if PLACEHOLDER_MARKER in content.lower():
-            errors.append(f"{label}: this is the template placeholder, not real course evidence")
-        if record_id in seen_ids:
-            errors.append(f"{label}: duplicate recordId (first seen on line {seen_ids[record_id]})")
-        elif record_id:
-            seen_ids[record_id] = number
+            week = row["weekNumber"]
+            if isinstance(week, bool) or not isinstance(week, int) or not (MIN_WEEK <= week <= MAX_WEEK):
+                errors.append(f"{label}: weekNumber must be an integer {MIN_WEEK}-{MAX_WEEK} (use 0 when the source has no week)")
 
-        fingerprint = hashlib.sha1(re.sub(r"\s+", " ", content.lower()).strip().encode("utf-8")).hexdigest()
-        if content and fingerprint in seen_content:
-            warnings.append(f"{label}: content duplicates {seen_content[fingerprint]}")
-        elif content:
-            seen_content[fingerprint] = record_id
+            content = row["content"] if isinstance(row["content"], str) else ""
+            record_id = row["recordId"] if isinstance(row["recordId"], str) else ""
+            if PLACEHOLDER_MARKER in content.lower():
+                errors.append(f"{label}: this is the template placeholder, not real course evidence")
+            if record_id in seen_ids:
+                errors.append(f"{label}: duplicate recordId (first seen at {seen_ids[record_id]})")
+            elif record_id:
+                seen_ids[record_id] = where
 
-        if content and len(content) < WARN_SHORT:
-            warnings.append(f"{label}: very short chunk ({len(content)} chars); it may be a heading or a split artefact")
-        if len(content) > WARN_LONG:
-            warnings.append(f"{label}: long chunk ({len(content)} chars); long chunks dilute retrieval and may exceed the embedding context")
-        if isinstance(row.get("source"), str) and len(row["source"].strip()) < 8:
-            warnings.append(f"{label}: source is too vague to cite")
-        valid.append(row)
+            fingerprint = hashlib.sha1(re.sub(r"\s+", " ", content.lower()).strip().encode("utf-8")).hexdigest()
+            if content and fingerprint in seen_content:
+                warnings.append(f"{label}: content duplicates {seen_content[fingerprint]}")
+            elif content:
+                seen_content[fingerprint] = record_id
 
-    print(f"Corpus: {path}")
+            if content and len(content) < WARN_SHORT:
+                warnings.append(f"{label}: very short chunk ({len(content)} chars); it may be a heading or a split artefact")
+            if len(content) > WARN_LONG:
+                warnings.append(f"{label}: long chunk ({len(content)} chars); long chunks dilute retrieval and may exceed the embedding context")
+            if isinstance(row.get("source"), str) and len(row["source"].strip()) < 8:
+                warnings.append(f"{label}: source is too vague to cite")
+            valid.append(row)
+
+    for path in paths:
+        print(f"Corpus file: {path}")
     print(f"Records: {len(valid)}   (target {min_records}+)")
     if valid:
         by_course = Counter(r["courseCode"] for r in valid)
@@ -545,10 +830,11 @@ def validate_queries(path: Path, corpus_ids: set[str]) -> tuple[list[str], list[
 
 
 def command_validate(args) -> int:
-    path = Path(args.corpus)
-    if not path.is_file():
-        sys.exit(f"File not found: {path}")
-    valid, errors, warnings = validate_corpus(path, args.min_records, args.strict)
+    paths = [Path(name) for name in args.corpus]
+    for path in paths:
+        if not path.is_file():
+            sys.exit(f"File not found: {path}")
+    valid, errors, warnings = validate_corpus(paths, args.min_records, args.strict)
 
     if args.queries:
         query_path = Path(args.queries)
@@ -583,7 +869,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Course corpus tool: chunk course files into JSONL and validate the result.")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    chunk = sub.add_parser("chunk", help="chunk .md/.txt/.docx/.pdf files into JSONL records")
+    chunk = sub.add_parser("chunk", help="chunk .md/.txt/.docx/.pdf/.pptx files into JSONL records")
     chunk.add_argument("inputs", nargs="+", help="source files to chunk")
     chunk.add_argument("--course", required=True, help="course code, e.g. COMP212")
     chunk.add_argument("--category", default="Lecture", help="e.g. Lecture, Lab, Assessment, Course Outline (default: Lecture)")
@@ -596,13 +882,16 @@ def main() -> int:
     chunk.add_argument("--max-chars", type=int, default=DEFAULT_MAX_CHARS, help=f"max characters per chunk (default {DEFAULT_MAX_CHARS})")
     chunk.add_argument("--min-chars", type=int, default=DEFAULT_MIN_CHARS, help=f"merge trailing pieces shorter than this (default {DEFAULT_MIN_CHARS})")
     chunk.add_argument("--overlap", type=int, default=0, help="characters of the previous chunk to repeat (sliding window, default 0)")
-    chunk.add_argument("--per-page", action="store_true", help="PDF slide decks: start a new chunk on every page instead of packing pages together")
+    chunk.add_argument("--per-page", action="store_true", help="PDF documents: start a new chunk on every page instead of packing pages together")
+    chunk.add_argument("--slides", action="store_true", help="treat a PDF as a slide deck (automatic for .pptx): clean bullets/footers, pack neighbouring slides, skip picture-only slides")
+    chunk.add_argument("--strip", action="append", default=[], metavar="REGEX", help="slide decks: drop lines matching this regex (repeatable), e.g. an instructor name or a copyright line")
+    chunk.add_argument("--source-name", help="file name to show in the 'source' citation (one input file only). Default: the real file name")
     chunk.add_argument("--dry-run", action="store_true", help="show the chunks without writing a file")
     chunk.add_argument("--preview", type=int, default=5, help="chunks to print in --dry-run (default 5)")
     chunk.set_defaults(func=command_chunk)
 
-    validate = sub.add_parser("validate", help="validate a JSONL corpus and optionally a benchmark query file")
-    validate.add_argument("corpus", help="corpus JSONL to check")
+    validate = sub.add_parser("validate", help="validate one or more JSONL corpus files and optionally a benchmark query file")
+    validate.add_argument("corpus", nargs="+", help="corpus JSONL file(s) to check together")
     validate.add_argument("--queries", help="benchmark queries JSONL to cross-check against the corpus")
     validate.add_argument("--min-records", type=int, default=TARGET_RECORDS, help=f"target record count (default {TARGET_RECORDS})")
     validate.add_argument("--strict", action="store_true", help="treat being below --min-records as an error")
