@@ -1,0 +1,34 @@
+{"id": "Q01", "query": "What is the course about and which technologies does it cover?", "courseCode": "COMP212", "expected": ["COMP212-OUTLINE-OVERVIEW-001"]}
+{"id": "Q02", "query": "Which course do I need to have completed before taking COMP212?", "courseCode": "COMP212", "expected": ["COMP212-OUTLINE-OVERVIEW-001"]}
+{"id": "Q03", "query": "How many hours is the course?", "courseCode": "COMP212", "expected": ["COMP212-OUTLINE-OVERVIEW-001"]}
+{"id": "Q04", "query": "What are the learning outcomes I should be able to demonstrate?", "expected": ["COMP212-OUTLINE-OVERVIEW-001"]}
+{"id": "Q05", "query": "How is my final mark split between the labs, the test and the group project?", "courseCode": "COMP212", "expected": ["COMP212-OUTLINE-ASSESSMENT-001"]}
+{"id": "Q06", "query": "How much is the group project worth?", "expected": ["COMP212-OUTLINE-ASSESSMENT-001"]}
+{"id": "Q07", "query": "When is the first test and which weeks does it cover?", "courseCode": "COMP212", "expected": ["COMP212-OUTLINE-ASSESSMENT-001", "COMP212-OUTLINE-WEEK07-001"]}
+{"id": "Q08", "query": "What does Lab 5 cover and when is it scheduled?", "courseCode": "COMP212", "expected": ["COMP212-OUTLINE-ASSESSMENT-001", "COMP212-OUTLINE-WEEK10-001"]}
+{"id": "Q09", "query": "What is Lab 2 about and which week is it due around?", "expected": ["COMP212-OUTLINE-ASSESSMENT-001", "COMP212-OUTLINE-WEEK04-001"]}
+{"id": "Q10", "query": "What is Lab 4 about?", "expected": ["COMP212-OUTLINE-ASSESSMENT-001", "COMP212-OUTLINE-WEEK08-001"]}
+{"id": "Q11", "query": "Which week introduces arrays, linked lists and doubly linked lists?", "courseCode": "COMP212", "expected": ["COMP212-OUTLINE-WEEK01-001"]}
+{"id": "Q12", "query": "When do we learn about stacks and queues?", "expected": ["COMP212-OUTLINE-WEEK02-001"]}
+{"id": "Q13", "query": "Which week covers dictionaries, sets and hash tables?", "courseCode": "COMP212", "expected": ["COMP212-OUTLINE-WEEK03-001"]}
+{"id": "Q14", "query": "How do I keep an app responsive using async and await?", "courseCode": "COMP212", "expected": ["COMP212-OUTLINE-WEEK04-001"]}
+{"id": "Q15", "query": "What is the difference between asynchronous and parallel programming?", "expected": ["COMP212-OUTLINE-WEEK04-001"]}
+{"id": "Q16", "query": "Where do we learn XAML styles and basic data binding?", "courseCode": "COMP212", "expected": ["COMP212-OUTLINE-WEEK05-001"]}
+{"id": "Q17", "query": "What are Fallback, StringFormat and Converter in data binding?", "expected": ["COMP212-OUTLINE-WEEK06-001"]}
+{"id": "Q18", "query": "When do we build reusable UserControls and apply MVVM to larger apps?", "courseCode": "COMP212", "expected": ["COMP212-OUTLINE-WEEK07-001"]}
+{"id": "Q19", "query": "How do I generate model classes from an existing database with EF Core?", "expected": ["COMP212-OUTLINE-WEEK08-001"]}
+{"id": "Q20", "query": "Which week teaches the Command pattern together with MVVM and CRUD?", "courseCode": "COMP212", "expected": ["COMP212-OUTLINE-WEEK09-001"]}
+{"id": "Q21", "query": "When do we use ML.NET and run pretrained ONNX models?", "expected": ["COMP212-OUTLINE-WEEK10-001"]}
+{"id": "Q22", "query": "When do we generate embeddings with Ollama and do semantic search in SQL Server?", "courseCode": "COMP212", "expected": ["COMP212-OUTLINE-WEEK11-001"]}
+{"id": "Q23", "query": "How do I design a RAG pipeline with text chunking and sliding-window overlap?", "courseCode": "COMP212", "expected": ["COMP212-OUTLINE-WEEK12-001"]}
+{"id": "Q24", "query": "What does Microsoft.Extensions.AI middleware provide?", "expected": ["COMP212-OUTLINE-WEEK12-001"]}
+{"id": "Q25", "query": "How do I build a WPF chatbot that streams model tokens and supports cancellation?", "courseCode": "COMP212", "expected": ["COMP212-OUTLINE-WEEK13-001"]}
+{"id": "Q26", "query": "When is the group project presentation?", "expected": ["COMP212-OUTLINE-WEEK14-001"]}
+{"id": "N01", "query": "How does photosynthesis convert sunlight into chemical energy?", "courseCode": "COMP212", "shouldAbstain": true}
+{"id": "N02", "query": "What is the capital city of Australia?", "shouldAbstain": true}
+{"id": "N03", "query": "Give me a recipe for chocolate chip cookies.", "shouldAbstain": true}
+{"id": "N04", "query": "What are the common symptoms of the flu?", "shouldAbstain": true}
+{"id": "N05", "query": "Who won the most recent NBA championship?", "courseCode": "COMP212", "shouldAbstain": true}
+{"id": "N06", "query": "How do I deploy a Docker container to a Kubernetes cluster?", "courseCode": "COMP212", "shouldAbstain": true}
+{"id": "N07", "query": "How do I write a list comprehension in Python?", "shouldAbstain": true}
+{"id": "N08", "query": "How do I set up a React component with hooks?", "shouldAbstain": true}

@@ -1,5 +1,6 @@
 using System.Net.Http;
 using System.Text.Json;
+using AcademicAssistant.IngestionTool;
 using AcademicAssistant.Infrastructure;
 using AcademicAssistant.Infrastructure.Chat;
 using AcademicAssistant.Infrastructure.Configuration;
@@ -91,6 +92,10 @@ try
             Console.WriteLine(await diagnostics.CheckAsync(requireCompatibleCorpus: true));
             return 0;
         }
+        case "--search":
+            return await SearchCommand.RunAsync(args, options, embeddingService);
+        case "--benchmark":
+            return await RetrievalBenchmark.RunAsync(args, options, embeddingService);
         default:
             PrintUsage();
             return 2;
