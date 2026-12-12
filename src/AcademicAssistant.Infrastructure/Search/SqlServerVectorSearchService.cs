@@ -78,20 +78,30 @@ public sealed class SqlServerVectorSearchService : ICourseSearchService
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))
         {
-            var distance = Convert.ToDouble(reader["CosineDistance"], System.Globalization.CultureInfo.InvariantCulture);
+            // Read columns strictly in SELECT order (ordinals 0..7). This keeps the reader valid even when
+            // sequential access is in effect, where reading a lower ordinal after a higher one throws.
+            var recordId = reader.GetString(0);
+            var chunkCourseCode = reader.GetString(1);
+            var sourceTitle = reader.GetString(2);
+            var category = reader.GetString(3);
+            var weekNumber = reader.GetInt32(4);
+            var content = reader.GetString(5);
+            var source = reader.GetString(6);
+            var distance = Convert.ToDouble(reader.GetValue(7), System.Globalization.CultureInfo.InvariantCulture);
+
             var normalizedSimilarity = Math.Clamp(1.0 - distance, 0.0, 1.0);
             if (normalizedSimilarity < _options.Search.MinimumNormalizedSimilarity)
                 continue;
 
             results.Add(new CourseChunk(
-                reader.GetString(reader.GetOrdinal("CourseCode")),
-                reader.GetString(reader.GetOrdinal("SourceTitle")),
-                reader.GetString(reader.GetOrdinal("Category")),
-                reader.GetInt32(reader.GetOrdinal("WeekNumber")),
-                reader.GetString(reader.GetOrdinal("Content")),
+                chunkCourseCode,
+                sourceTitle,
+                category,
+                weekNumber,
+                content,
                 Math.Round(normalizedSimilarity, 4),
-                reader.GetString(reader.GetOrdinal("RecordId")),
-                reader.GetString(reader.GetOrdinal("Source"))));
+                recordId,
+                source));
         }
 
         return results;

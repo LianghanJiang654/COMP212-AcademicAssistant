@@ -64,37 +64,103 @@
             </Button>
         </DataTemplate>
 
-        <DataTemplate x:Key="ChatMessageTemplate">
-            <Border x:Name="MessageBubble" Background="#FFFFFF" CornerRadius="16" Padding="16" Margin="0,0,0,12" MaxWidth="760" HorizontalAlignment="Left">
+                <DataTemplate x:Key="ChatMessageTemplate">
+            <Border x:Name="MessageBubble"
+                    Background="#F2FFFFFF"
+                    BorderBrush="#CFFFFFFF"
+                    BorderThickness="1"
+                    CornerRadius="20"
+                    Padding="18,15"
+                    Margin="0,0,0,14"
+                    MaxWidth="820"
+                    HorizontalAlignment="Left">
+                <Border.Effect>
+                    <DropShadowEffect Color="#514A87"
+                                      BlurRadius="16"
+                                      ShadowDepth="3"
+                                      Opacity="0.09"/>
+                </Border.Effect>
                 <StackPanel>
                     <DockPanel LastChildFill="True">
-                        <TextBlock Text="{Binding Role}" Foreground="#6D62D7" FontSize="11" FontWeight="Bold" />
-                        <TextBlock Text="{Binding TimeLabel}" DockPanel.Dock="Right" Foreground="#A2A6B5" FontSize="10" />
+                        <TextBlock x:Name="MessageRole"
+                                   Text="{Binding Role}"
+                                   Foreground="#7667D8"
+                                   FontSize="11"
+                                   FontWeight="Bold"/>
+                        <TextBlock Text="{Binding TimeLabel}"
+                                   DockPanel.Dock="Right"
+                                   Foreground="#A2A6B5"
+                                   FontSize="10"/>
                     </DockPanel>
-                    <TextBlock Text="{Binding Content}" Foreground="#454B62" FontSize="13" TextWrapping="Wrap" LineHeight="21" Margin="0,8,0,0" />
+                    <TextBlock x:Name="MessageContent"
+                               Text="{Binding Content}"
+                               Foreground="#454B62"
+                               FontSize="13"
+                               TextWrapping="Wrap"
+                               LineHeight="22"
+                               Margin="0,9,0,0"/>
                 </StackPanel>
             </Border>
+
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding IsUser}" Value="True">
-                    <Setter TargetName="MessageBubble" Property="HorizontalAlignment" Value="Right" />
-                    <Setter TargetName="MessageBubble" Property="Background" Value="#EFEDFF" />
+                    <Setter TargetName="MessageBubble"
+                            Property="HorizontalAlignment"
+                            Value="Right"/>
+                    <Setter TargetName="MessageBubble"
+                            Property="Background">
+                        <Setter.Value>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#9387FF" Offset="0"/>
+                                <GradientStop Color="#7160E8" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Setter.Value>
+                    </Setter>
+                    <Setter TargetName="MessageBubble"
+                            Property="BorderBrush"
+                            Value="#80FFFFFF"/>
+                    <Setter TargetName="MessageRole"
+                            Property="Foreground"
+                            Value="#FFFFFF"/>
+                    <Setter TargetName="MessageContent"
+                            Property="Foreground"
+                            Value="#FFFFFF"/>
+                    <Setter TargetName="MessageBubble"
+                            Property="Effect">
+                        <Setter.Value>
+                            <DropShadowEffect Color="#7667F5"
+                                              BlurRadius="18"
+                                              ShadowDepth="4"
+                                              Opacity="0.20"/>
+                        </Setter.Value>
+                    </Setter>
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
     </Window.Resources>
 
-    <Grid>
+    <Grid Background="{StaticResource NOVA.BackgroundGradient}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="258" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
         <!-- Dark, softly layered navigation rail -->
-        <Border Grid.Column="0">
+        <Border Grid.Column="0"
+                Margin="14"
+                CornerRadius="28"
+                BorderBrush="#55FFFFFF"
+                BorderThickness="1">
+            <Border.Effect>
+                <DropShadowEffect Color="#514A87"
+                                  BlurRadius="28"
+                                  ShadowDepth="5"
+                                  Opacity="0.18"/>
+            </Border.Effect>
             <Border.Background>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="0.9,1">
-                    <GradientStop Color="#171B31" Offset="0" />
-                    <GradientStop Color="#202541" Offset="1" />
+                    <GradientStop Color="#EE252943" Offset="0" />
+                    <GradientStop Color="#E61A1F38" Offset="1" />
                 </LinearGradientBrush>
             </Border.Background>
             <Grid Margin="22,26,22,22">
@@ -244,7 +310,7 @@
 
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="1.25*"/><ColumnDefinition Width="0.75*"/></Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" Background="#FFFFFF" CornerRadius="20" Padding="22" Margin="0,0,12,0">
+                                <Border Grid.Column="0" Style="{StaticResource NOVA.GlassCard}" CornerRadius="20" Padding="22" Margin="0,0,12,0">
                                     <StackPanel>
                                         <TextBlock Text="QUICK START" Style="{StaticResource EyebrowText}" />
                                         <TextBlock Text="What would you like to work on?" Foreground="#282D43" FontSize="17" FontWeight="Bold" Margin="0,9,0,16" />
@@ -253,7 +319,7 @@
                                         <Button Content="Calculate my target final score" Style="{StaticResource QuietButton}" HorizontalAlignment="Stretch" Command="{Binding NavigateCommand}" CommandParameter="Grades" />
                                     </StackPanel>
                                 </Border>
-                                <Border Grid.Column="1" Background="#EDEFFC" CornerRadius="20" Padding="22" Margin="12,0,0,0">
+                                <Border Grid.Column="1" Style="{StaticResource NOVA.GlassCard}" Background="#EDEFFC" CornerRadius="20" Padding="22" Margin="12,0,0,0">
                                     <StackPanel>
                                         <TextBlock Text="PROJECT STATUS" Style="{StaticResource EyebrowText}" Foreground="#7770C5" />
                                         <TextBlock Text="{Binding ProjectStatusTitle}" Foreground="#282D43" FontSize="17" FontWeight="Bold" Margin="0,9,0,8" />
@@ -270,7 +336,7 @@
                 <Grid Style="{StaticResource SearchPageStyle}">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel>
-                            <Border Background="#EDEFFC" CornerRadius="20" Padding="22" Margin="0,0,0,20">
+                            <Border Style="{StaticResource NOVA.GlassCard}" Background="#EDEFFC" CornerRadius="20" Padding="22" Margin="0,0,0,20">
                                 <StackPanel>
                                     <TextBlock Text="SEARCH YOUR COURSE LIBRARY" Style="{StaticResource EyebrowText}" Foreground="#766BE0" />
                                     <TextBlock Text="Ask a question in your own words." Foreground="#292D43" FontSize="20" FontWeight="Bold" Margin="0,8,0,5" />
@@ -290,7 +356,7 @@
                                 <Border DockPanel.Dock="Right" Background="#EAF7F4" CornerRadius="8" Padding="10,5"><TextBlock Text="{Binding SearchIndexBadge}" Foreground="#348E81" FontSize="9" FontWeight="Bold" /></Border>
                             </DockPanel>
                             <ItemsControl ItemsSource="{Binding Results}" ItemTemplate="{StaticResource SearchResultTemplate}" />
-                            <Border Background="#FFFFFF" CornerRadius="16" Padding="18" Margin="0,2,0,0">
+                            <Border Style="{StaticResource NOVA.GlassCard}" CornerRadius="16" Padding="18" Margin="0,2,0,0">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="ⓘ" Foreground="#8B81E8" FontSize="18" VerticalAlignment="Center" Margin="0,0,12,0" />
                                     <TextBlock Text="{Binding SearchResultFooter}" Foreground="#858AA2" FontSize="11" TextWrapping="Wrap" VerticalAlignment="Center" />
@@ -304,7 +370,7 @@
                 <Grid Style="{StaticResource ComparePageStyle}">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel>
-                            <Border Background="#FFFFFF" CornerRadius="20" Padding="22" Margin="0,0,0,18">
+                            <Border Style="{StaticResource NOVA.GlassCard}" CornerRadius="20" Padding="22" Margin="0,0,0,18">
                                 <StackPanel>
                                     <TextBlock Text="ONE QUESTION · TWO ANSWER PATHS" Style="{StaticResource EyebrowText}" Foreground="#766BE0" />
                                     <TextBlock Text="See the difference evidence makes." Foreground="#292D43" FontSize="20" FontWeight="Bold" Margin="0,8,0,5" />
@@ -351,7 +417,7 @@
                                     </StackPanel>
                                 </Border>
                             </Grid>
-                            <Border Background="#FFFFFF" CornerRadius="16" Padding="17" Margin="0,16,0,0">
+                            <Border Style="{StaticResource NOVA.GlassCard}" CornerRadius="16" Padding="17" Margin="0,16,0,0">
                                 <TextBlock Text="{Binding ComparisonFooter}" Foreground="#888DA3" FontSize="11" TextWrapping="Wrap" />
                             </Border>
                         </StackPanel>
@@ -360,35 +426,138 @@
 
                 <!-- AGENT CHAT -->
                 <Grid Style="{StaticResource ChatPageStyle}">
-                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                    <Border Background="#FFFFFF" CornerRadius="17" Padding="15,12" Margin="0,0,0,13">
-                        <DockPanel>
-                            <Border Width="36" Height="36" CornerRadius="12" Background="#EFEDFF" DockPanel.Dock="Left"><TextBlock Text="✧" Foreground="#7667F5" FontSize="19" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
-                            <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
-                                <TextBlock Text="Academic assistant" Foreground="#2A2E43" FontSize="12" FontWeight="Bold" />
-                                <TextBlock Text="{Binding ChatProviderDescription}" Foreground="#9297AA" FontSize="10" Margin="0,3,0,0" />
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Floating assistant glass header -->
+                    <Border Background="{StaticResource NOVA.GlassGradient}"
+                            BorderBrush="#BFFFFFFF"
+                            BorderThickness="1"
+                            CornerRadius="20"
+                            Padding="18,14"
+                            Margin="0,0,0,14">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#514A87"
+                                              BlurRadius="18"
+                                              ShadowDepth="3"
+                                              Opacity="0.10"/>
+                        </Border.Effect>
+                        <DockPanel LastChildFill="True">
+                            <StackPanel DockPanel.Dock="Right"
+                                        Orientation="Horizontal"
+                                        VerticalAlignment="Center">
+                                <TextBlock Text="RAG context"
+                                           Foreground="#777D94"
+                                           FontSize="11"
+                                           FontWeight="SemiBold"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,10,0"/>
+                                <ToggleButton Style="{StaticResource NOVA.ToggleSwitch}"
+                                              IsChecked="{Binding RagEnabled, Mode=TwoWay}"
+                                              VerticalAlignment="Center"/>
                             </StackPanel>
-                            <CheckBox Content="Use RAG context" IsChecked="{Binding RagEnabled}" VerticalAlignment="Center" Foreground="#777D94" FontSize="11" DockPanel.Dock="Right" />
+
+                            <Border Width="40"
+                                    Height="40"
+                                    CornerRadius="14"
+                                    Background="#EAE6FF"
+                                    BorderBrush="#BFFFFFFF"
+                                    BorderThickness="1"
+                                    DockPanel.Dock="Left">
+                                <TextBlock Text="✧"
+                                           Foreground="#7667F5"
+                                           FontSize="21"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"/>
+                            </Border>
+
+                            <StackPanel Margin="12,0,0,0"
+                                        VerticalAlignment="Center">
+                                <TextBlock Text="Academic assistant"
+                                           Foreground="#292D43"
+                                           FontSize="13"
+                                           FontWeight="Bold"/>
+                                <TextBlock Text="{Binding ChatProviderDescription}"
+                                           Foreground="#9297AA"
+                                           FontSize="10"
+                                           Margin="0,4,0,0"/>
+                            </StackPanel>
                         </DockPanel>
                     </Border>
-                    <Border Grid.Row="1" Background="#F0F1F8" CornerRadius="20" Padding="18">
-                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                            <ItemsControl ItemsSource="{Binding Messages}" ItemTemplate="{StaticResource ChatMessageTemplate}" />
+
+                    <!-- Conversation canvas -->
+                    <Border Grid.Row="1"
+                            Background="#BFFFFFFF"
+                            BorderBrush="#AFFFFFFF"
+                            BorderThickness="1"
+                            CornerRadius="22"
+                            Padding="20">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#514A87"
+                                              BlurRadius="20"
+                                              ShadowDepth="3"
+                                              Opacity="0.07"/>
+                        </Border.Effect>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled">
+                            <ItemsControl ItemsSource="{Binding Messages}"
+                                          ItemTemplate="{StaticResource ChatMessageTemplate}"/>
                         </ScrollViewer>
                     </Border>
-                    <Grid Grid.Row="2" Margin="0,13,0,0">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBox Text="{Binding ChatInput, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" Margin="0,0,10,0" ToolTip="Ask about a course, assignment or grade…" />
-                        <Button Grid.Column="1" Content="Send  ↗" Command="{Binding SendChatCommand}" Style="{StaticResource PrimaryButton}" MinWidth="105" />
-                    </Grid>
-                </Grid>
 
+                    <!-- Floating message composer -->
+                    <Border Grid.Row="2"
+                            Background="{StaticResource NOVA.GlassGradient}"
+                            BorderBrush="#BFFFFFFF"
+                            BorderThickness="1"
+                            CornerRadius="22"
+                            Padding="10"
+                            Margin="0,14,0,0">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#514A87"
+                                              BlurRadius="18"
+                                              ShadowDepth="3"
+                                              Opacity="0.12"/>
+                        </Border.Effect>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBox Text="{Binding ChatInput, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource ModernTextBox}"
+                                     Height="48"
+                                     Padding="14,4"
+                                     Foreground="#272B40"
+                                     Background="#FFFFFF"
+                                     CaretBrush="#8273F1"
+                                     SelectionBrush="#BDB5FF"
+                                     FontSize="14"
+                                     VerticalContentAlignment="Center"
+                                     HorizontalContentAlignment="Left"
+                                     Margin="2,0,10,0"
+                                     ToolTip="Ask about a course, assignment or grade…"/>
+
+                            <Button Grid.Column="1"
+                                    Content="Send  ↗"
+                                    Command="{Binding SendChatCommand}"
+                                    Style="{StaticResource PrimaryButton}"
+                                    MinWidth="108"
+                                    Height="44"
+                                    VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+                </Grid>
                 <!-- GRADE CALCULATOR -->
                 <Grid Style="{StaticResource GradesPageStyle}">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <Grid>
                             <Grid.ColumnDefinitions><ColumnDefinition Width="1.05*"/><ColumnDefinition Width="0.95*"/></Grid.ColumnDefinitions>
-                            <Border Grid.Column="0" Background="#FFFFFF" CornerRadius="21" Padding="24" Margin="0,0,12,0">
+                            <Border Grid.Column="0" Style="{StaticResource NOVA.GlassCard}" Padding="24" Margin="0,0,12,0">
                                 <StackPanel>
                                     <TextBlock Text="YOUR COMPLETED WORK" Style="{StaticResource EyebrowText}" Foreground="#766BE0" />
                                     <TextBlock Text="Add your current results." Foreground="#292D43" FontSize="19" FontWeight="Bold" Margin="0,8,0,5" />
@@ -453,7 +622,7 @@
 
                             <Grid Margin="0,0,0,16">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" Background="#FFFFFF" CornerRadius="16" Padding="18" Margin="0,0,8,0">
+                                <Border Grid.Column="0" Style="{StaticResource NOVA.GlassCard}" CornerRadius="16" Padding="18" Margin="0,0,8,0">
                                     <StackPanel><TextBlock Text="RUN SUMMARY" Foreground="#858AA2" FontSize="9" FontWeight="Bold"/><TextBlock Text="{Binding EvaluationSummary}" Foreground="#292D43" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,8,0,0"/></StackPanel>
                                 </Border>
                                 <Border Grid.Column="1" Background="#EAF7F4" CornerRadius="16" Padding="18" Margin="4,0">
@@ -471,7 +640,7 @@
                             <ItemsControl ItemsSource="{Binding EvaluationChecks}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Background="#FFFFFF" BorderBrush="#ECEEF5" BorderThickness="1" CornerRadius="14" Padding="16" Margin="0,0,0,9">
+                                        <Border Style="{StaticResource NOVA.GlassCard}" CornerRadius="14" Padding="16" Margin="0,0,0,9">
                                             <Grid>
                                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                                 <StackPanel>
