@@ -1,5 +1,6 @@
 using System.Net.Http;
 using System.Text.Json;
+using AcademicAssistant.IngestionTool;
 using AcademicAssistant.Infrastructure;
 using AcademicAssistant.Infrastructure.Chat;
 using AcademicAssistant.Infrastructure.Configuration;
@@ -19,6 +20,9 @@ static void PrintUsage()
     Console.WriteLine();
     Console.WriteLine("Import real, pre-chunked course records from JSON Lines:");
     Console.WriteLine(@"  dotnet run --project .\tools\AcademicAssistant.Ingestion -- --ingest .\data\course-chunks.jsonl");
+    Console.WriteLine();
+    Console.WriteLine("Run one request through the Agent Framework agent (tools: search, grade, resources) and print the tool calls:");
+    Console.WriteLine(@"  dotnet run --project .\tools\AcademicAssistant.Ingestion -- --agent ""What is MVVM and which week covers it?""");
     Console.WriteLine();
     Console.WriteLine("Set Mode=Production and configure the SQL connection/provider settings first.");
 }
@@ -91,6 +95,12 @@ try
             Console.WriteLine(await diagnostics.CheckAsync(requireCompatibleCorpus: true));
             return 0;
         }
+        case "--search":
+            return await SearchCommand.RunAsync(args, options, embeddingService);
+        case "--agent":
+            return await AgentCommand.RunAsync(args, options, embeddingService);
+        case "--benchmark":
+            return await RetrievalBenchmark.RunAsync(args, options, embeddingService);
         default:
             PrintUsage();
             return 2;
