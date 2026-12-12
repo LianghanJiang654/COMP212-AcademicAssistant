@@ -21,14 +21,14 @@ function Invoke-DotNet {
 try {
     Invoke-DotNet -Arguments @('--version') -Step '.NET SDK'
 
-    # The solution targets .NET 8, so SDK 8.0.100 or newer is required.
+    # The solution targets .NET 10, so SDK 10.0.100 or newer is required.
     $sdkVersion = (& dotnet --version).Trim()
     if ($LASTEXITCODE -ne 0) {
         throw 'Unable to determine the installed .NET SDK version.'
     }
     $parsedSdk = [version]$sdkVersion
-    if ($parsedSdk.Major -lt 8) {
-        throw ".NET SDK 8.0 or newer is required. Detected $sdkVersion."
+    if ($parsedSdk.Major -lt 10) {
+        throw ".NET SDK 10.0 or newer is required. Detected $sdkVersion."
     }
 
     Invoke-DotNet -Arguments @('restore', '.\COMP212.AcademicAssistant.sln') -Step 'Restore'
@@ -37,7 +37,9 @@ try {
     Invoke-DotNet -Arguments @('run', '--project', '.\tests\AcademicAssistant.DemoLogicTests\AcademicAssistant.DemoLogicTests.csproj', '--configuration', 'Release', '--no-build') -Step 'Search / answer demo logic tests'
     Invoke-DotNet -Arguments @('run', '--project', '.\tests\AcademicAssistant.IntegrationTests\AcademicAssistant.IntegrationTests.csproj', '--configuration', 'Release', '--no-build') -Step 'Live provider adapter contract tests'
 
-    Write-Host 'PASS: Restore, Release build, demo logic tests, and live-provider adapter contract tests completed successfully. SQL Server connectivity is checked separately with the integration tool.' -ForegroundColor Green
+    Invoke-DotNet -Arguments @('run', '--project', '.\tests\AcademicAssistant.AgentTests\AcademicAssistant.AgentTests.csproj', '--configuration', 'Release') -Step 'Agent Framework tests'
+
+    Write-Host 'PASS: Restore, Release build, and all four test projects completed successfully. SQL Server connectivity is checked separately with the integration tool.' -ForegroundColor Green
 }
 catch {
     Write-Host "FAIL: $($_.Exception.Message)" -ForegroundColor Red

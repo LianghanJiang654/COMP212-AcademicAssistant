@@ -10,7 +10,7 @@ using AcademicAssistant.Infrastructure.Ingestion;
 
 static void PrintUsage()
 {
-    Console.WriteLine("Academic Assistant integration tool (.NET 8)");
+    Console.WriteLine("Academic Assistant integration tool (.NET 10)");
     Console.WriteLine();
     Console.WriteLine("Check SQL Server 2025, VECTOR_DISTANCE, schema and provider endpoints:");
     Console.WriteLine(@"  dotnet run --project .\tools\AcademicAssistant.Ingestion -- --check");

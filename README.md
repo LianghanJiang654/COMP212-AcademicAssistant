@@ -2,11 +2,13 @@
 
 ## Lianghan Jiang — WPF Frontend, RAG Comparison & Evaluation Lead
 
-This is the .NET 8 WPF/MVVM desktop application and integration layer for the COMP212 group project. The UI includes Overview, Course Search, RAG Comparison, Agent Chat, Grade Calculator and an executable Evaluation runner.
+This is the .NET 10 WPF/MVVM desktop application and integration layer for the COMP212 group project. The UI includes Overview, Course Search, RAG Comparison, Agent Chat, Grade Calculator and an executable Evaluation runner.
 
 > **Important:** The ZIP is shipped in `Demo` mode so it starts without credentials. The Production adapters are implemented, but live operation requires a reachable SQL Server 2025 instance, a real source-reviewed course corpus, and a running Ollama model or valid OpenAI API key. Do not describe the bundled example JSONL row or demo answers as real course evidence or live AI output.
 
 ## What is implemented
+
+- **Agent Framework integration:** In Production mode, WPF enables the Agent Framework when the configured chat provider is Ollama. The agent can use course-search, grade-calculation, and learning-resource tools. With OpenAI chat, WPF uses the standard production answer service. The ingestion CLI also provides an `--agent` command.
 
 - **SQL Server vector search:** query embedding → `VECTOR(768)` parameter → `VECTOR_DISTANCE('cosine', ...)` exact search → course filter / Top-K / source metadata. The SQL uses parameterized values and filters rows to the currently selected embedding model.
 - **Embedding providers:** Ollama (`nomic-embed-text`) and OpenAI (`text-embedding-3-small` with 768 output dimensions).
@@ -20,7 +22,7 @@ This is the .NET 8 WPF/MVVM desktop application and integration layer for the CO
 ## Requirements
 
 - Windows 10/11 x64 for the WPF desktop application.
-- .NET 8 SDK (the solution targets `net8.0` and `net8.0-windows`).
+- .NET 10 SDK (the solution targets `net10.0` and `net10.0-windows`).
 - SQL Server 2025 (17.x) with native `VECTOR` and `VECTOR_DISTANCE` support.
 - Either:
   - **Local option:** Ollama running on the same Windows machine, with `nomic-embed-text` and `qwen2.5:7b` pulled; or
@@ -159,7 +161,7 @@ Run `--check` before the first import; it verifies SQL Server 2025, the native v
 .\scripts\verify.ps1
 ```
 
-The script runs restore, Release build, Grade Calculator smoke tests, Demo logic tests and HTTP provider contract tests (using mocked HTTP responses; these do not call SQL Server or paid APIs).
+The script runs restore, Release build, Grade Calculator smoke tests, Demo logic tests, mocked HTTP provider contract tests, and the separate Agent Framework test executable. AgentTests is not listed in the solution file, so it is built and run separately.
 
 Run the WPF application:
 
@@ -184,13 +186,15 @@ When Production mode is selected, the app uses SQL Server vector search and the 
 COMP212.AcademicAssistant.sln
 ├── src/AcademicAssistant.Core/              Shared models, prompts and grade logic
 ├── src/AcademicAssistant.Infrastructure/     SQL Server, embedding and chat adapters
+├── src/AcademicAssistant.Agent/                Agent Framework and tool implementations
 ├── src/AcademicAssistant.WPF/                WPF / MVVM user interface
 ├── tools/AcademicAssistant.Ingestion/        SQL/provider health check and JSONL ingestion
 ├── tests/AcademicAssistant.SmokeTests/       Grade calculator smoke tests
 ├── tests/AcademicAssistant.DemoLogicTests/   Offline search/answer logic tests
-└── tests/AcademicAssistant.IntegrationTests/ Mocked HTTP provider contract tests
+├── tests/AcademicAssistant.IntegrationTests/ Mocked HTTP provider contract tests
+└── tests/AcademicAssistant.AgentTests/       Agent Framework tests
 ```
 
 ## Boundaries
 
-The SQL, embedding and chat adapters are implemented in this solution, but they become live only after SQL Server 2025 is provisioned, the database schema is created, the real course corpus is ingested, and a configured Ollama/OpenAI provider is reachable. The local container/environment used to assemble the ZIP does not have your SQL instance, course files, Ollama service or API credentials, so an end-to-end live connection cannot be claimed from this workspace. The Windows `verify.ps1` results from your previous run establish .NET 8 build and demo logic success; run the new provider contract tests and `--check` on the configured Windows environment before the Week 14 demo.
+The SQL, embedding and chat adapters are implemented in this solution, but they become live only after SQL Server 2025 is provisioned, the database schema is created, the real course corpus is ingested, and a configured Ollama/OpenAI provider is reachable. The local container/environment used to assemble the ZIP does not have your SQL instance, course files, Ollama service or API credentials, so an end-to-end live connection cannot be claimed from this workspace. The Windows `verify.ps1` results from your previous run establish the results of that earlier run; run the new provider contract tests and `--check` on the configured Windows environment before the Week 14 demo.
