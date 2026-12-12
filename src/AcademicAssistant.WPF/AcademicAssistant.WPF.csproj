@@ -13,4 +13,7 @@
     <ProjectReference Include="..\AcademicAssistant.Infrastructure\AcademicAssistant.Infrastructure.csproj" />
     <None Include="..\..\appsettings.json" Link="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AcademicAssistant.Agent\AcademicAssistant.Agent.csproj" />
+  </ItemGroup>
 </Project>
